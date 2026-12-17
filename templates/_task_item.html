@@ -1,0 +1,29 @@
+<div class="task-item {% if task.status == 'completed' %}done{% endif %}">
+  <form method="post" action="{% url 'task_toggle' task.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="check-btn" title="Mark complete / pending">
+      <i class="bi {% if task.status == 'completed' %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %}"></i>
+    </button>
+  </form>
+  <div class="flex-grow-1 min-w-0">
+    <a href="{% url 'task_detail' task.pk %}" class="task-title">{{ task.title }}</a>
+    <div class="task-meta">
+      <span class="badge prio-{{ task.priority }}">{{ task.get_priority_display }}</span>
+      {% if task.status == 'in_progress' %}<span class="badge bg-info-subtle text-info-emphasis">In Progress</span>{% endif %}
+      {% if task.category %}<span><i class="bi bi-tag"></i> {{ task.category.name }}</span>{% endif %}
+      {% if task.due_date %}
+        <span><i class="bi bi-calendar3"></i> {{ task.due_date|date:"M d, Y" }}{% if task.due_time %}, {{ task.due_time|time:"h:i A" }}{% endif %}</span>
+      {% endif %}
+      {% if task.is_overdue %}<span class="badge bg-danger-subtle text-danger-emphasis">Overdue</span>{% endif %}
+    </div>
+  </div>
+  <div class="task-actions">
+    <a href="{% url 'task_update' task.pk %}" class="icon-btn" title="Edit"><i class="bi bi-pencil"></i></a>
+    <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('Delete this task? This cannot be undone.');">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="icon-btn text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+    </form>
+  </div>
+</div>

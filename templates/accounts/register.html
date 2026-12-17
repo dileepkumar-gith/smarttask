@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1 class="h4 text-center mb-1">Create your account</h1>
+<p class="text-center text-muted mb-4">Start organizing your day with SmartTask</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+<p class="text-center mt-3 mb-0 small">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title mb-0">{{ page_title }}</h1>
+  <a href="{% url 'task_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Task</a>
+</div>
+
+<form method="get" class="card-box filter-bar mb-3">
+  <div class="row g-2">
+    <div class="col-md-4"><input type="search" name="q" class="form-control" placeholder="Search by title" value="{{ current.q }}"></div>
+    <div class="col-6 col-md-2">
+      <select name="priority" class="form-select"><option value="">Priority</option>
+        {% for value, label in priority_choices %}<option value="{{ value }}" {% if current.priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 col-md-2">
+      <select name="status" class="form-select"><option value="">Status</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if current.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 col-md-2">
+      <select name="category" class="form-select"><option value="">Category</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if current.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 col-md-2">
+      <select name="due" class="form-select"><option value="">Due date</option>
+        <option value="today" {% if current.due == 'today' %}selected{% endif %}>Today</option>
+        <option value="week" {% if current.due == 'week' %}selected{% endif %}>Next 7 days</option>
+        <option value="overdue" {% if current.due == 'overdue' %}selected{% endif %}>Overdue</option>
+        <option value="none" {% if current.due == 'none' %}selected{% endif %}>No date</option>
+      </select></div>
+    <div class="col-6 col-md-3">
+      <select name="sort" class="form-select">
+        <option value="newest" {% if current.sort == 'newest' %}selected{% endif %}>Sort: Newest</option>
+        <option value="oldest" {% if current.sort == 'oldest' %}selected{% endif %}>Sort: Oldest</option>
+        <option value="priority" {% if current.sort == 'priority' %}selected{% endif %}>Sort: Priority</option>
+        <option value="due" {% if current.sort == 'due' %}selected{% endif %}>Sort: Due date</option>
+      </select></div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill">Apply</button>
+      <a href="{{ request.path }}" class="btn btn-light flex-fill">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="card-box">
+  {% for task in tasks %}{% include "_task_item.html" %}
+  {% empty %}<div class="empty-state"><i class="bi bi-clipboard-check"></i><p>{{ empty_message }}</p></div>{% endfor %}
+</div>
+{% endblock %}

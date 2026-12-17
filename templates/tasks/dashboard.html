@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="page-title mb-0">{{ greeting }}, {{ user.first_name|default:user.username }}!</h1>
+    <p class="text-muted mb-0">Here's what's happening with your tasks today.</p>
+  </div>
+  <a href="{% url 'task_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Task</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-list-task"></i></div><div><div class="stat-num">{{ total }}</div><div class="stat-label">Total Tasks</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div><div><div class="stat-num">{{ completed }}</div><div class="stat-label">Completed</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-num">{{ pending }}</div><div class="stat-label">Pending</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-circle"></i></div><div><div class="stat-num">{{ overdue }}</div><div class="stat-label">Overdue</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-box mb-4">
+      <h2 class="h6 mb-3">Quick Add Task</h2>
+      <form method="post" action="{% url 'task_quick_add' %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-12">{{ quick_form.title }}</div>
+        <div class="col-md-4">{{ quick_form.category }}</div>
+        <div class="col-md-3">{{ quick_form.priority }}</div>
+        <div class="col-md-3">{{ quick_form.due_date }}</div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary">Add</button></div>
+      </form>
+    </div>
+
+    <div class="card-box mb-4">
+      <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Today's Tasks</h2><a href="{% url 'task_today' %}" class="small">View all</a></div>
+      {% for task in today_tasks %}{% include "_task_item.html" %}
+      {% empty %}<div class="empty-state"><i class="bi bi-emoji-smile"></i><p>No tasks due today.</p></div>{% endfor %}
+    </div>
+
+    <div class="card-box">
+      <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Recent Tasks</h2><a href="{% url 'task_list' %}" class="small">View all</a></div>
+      {% for task in recent_tasks %}{% include "_task_item.html" %}
+      {% empty %}<div class="empty-state"><i class="bi bi-inbox"></i><p>No tasks yet. Add your first one above.</p></div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card-box mb-4">
+      <h2 class="h6 mb-3">Task Completion</h2>
+      <div class="d-flex justify-content-between small mb-1"><span class="text-muted">{{ completed }} of {{ total }} done</span><strong>{{ progress }}%</strong></div>
+      <div class="progress" style="height:10px"><div class="progress-bar" role="progressbar" style="width: {% widthratio completed total 100 %}%" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div></div>
+    </div>
+    <div class="card-box">
+      <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Upcoming</h2><a href="{% url 'task_upcoming' %}" class="small">View all</a></div>
+      {% for task in upcoming_tasks %}{% include "_task_item.html" %}
+      {% empty %}<div class="empty-state"><i class="bi bi-calendar-check"></i><p>Nothing upcoming.</p></div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
